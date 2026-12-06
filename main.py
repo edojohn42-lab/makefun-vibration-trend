@@ -47,7 +47,7 @@ def active_series(ts, vs):
             # keep it only if an adjacent original reading is also active
             continue
         keep.append(i)
-    return [ts[i] for i in keep], [math.log(vs[i]) for i in keep], keep
+    return [ts[i] for i in keep], [math.log(max(vs[i], 1e-12)) for i in keep], keep
 
 
 def _clip(x, c, w=1.0):
@@ -478,7 +478,11 @@ def main():
             continue
         with open(os.path.join(ind, name), "r", encoding="utf-8") as f:
             data = json.loads(f.readline())
-        label, onset = solve(data["timestamps"], data["values"])
+        try:
+            label, onset = solve(data["timestamps"], data["values"])
+        except Exception:
+            # one malformed case must not void the other cases' outputs
+            label, onset = ("insufficient_data", None)
         ans = {"label": label, "onset_time": onset}
         with open(os.path.join(outd, name[:-3] + ".out"), "w", encoding="utf-8") as f:
             f.write(json.dumps(ans) + "\n")
