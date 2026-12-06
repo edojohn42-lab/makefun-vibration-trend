@@ -1,4 +1,4 @@
-"""Vibration trend classifier - readable reference implementation (v1)."""
+"""Vibration trend classifier - deterministic log-space change-point solver (v1, final)."""
 import json, math
 from statistics import median
 
